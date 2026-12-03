@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאילתות GraphRAG: פינוי וקליטת אוכלוסייה בחירום</title>
+<link rel="stylesheet" href="style.css?v=5">
+<style>
+  body{overflow:auto}
+  .wrap{max-width:1040px;margin:0 auto;padding:14px 16px 40px}
+  .askbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  #q{width:100%;min-height:64px;resize:vertical;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .btn{padding:7px 16px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;cursor:pointer;font:inherit}
+  .btn.sec{background:#fff;color:var(--acc)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{border:1px solid var(--line);background:#fafbfc;border-radius:14px;padding:3px 10px;font-size:13px;cursor:pointer;color:#3d4a5a}
+  .chip:hover{border-color:var(--acc);color:var(--acc)}
+  #status{font-size:13px;color:var(--mut);margin-top:8px;min-height:18px}
+  .bar{height:4px;background:#e5e9ee;border-radius:2px;overflow:hidden;margin-top:4px;display:none}
+  .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+  .summary{margin:14px 0 4px;padding:10px 14px;background:var(--accbg);border-radius:8px;font-size:14px;line-height:1.7}
+  .warn{background:#fdf1ec;color:var(--warn);padding:8px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+  details.sec{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 14px 8px}
+  details.sec>summary{cursor:pointer;font-weight:600;padding:8px 0;font-size:15.5px;color:#344256}
+  .score{display:inline-block;width:46px;height:6px;background:#e5e9ee;border-radius:3px;vertical-align:middle;margin-left:6px;overflow:hidden}
+  .score i{display:block;height:100%;background:#7aa5d6}
+  .ptext{white-space:pre-wrap;line-height:1.65;margin-top:6px;font-size:14.5px}
+  .ptext.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+  .more{font-size:13px}
+  .how{font-size:13.5px;color:#3d4a5a;line-height:1.7}
+  .top a{font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>שאילתות סמנטיות והיברידיות (GraphRAG)</h1>
+    <div class="sub">פינוי וקליטת אוכלוסייה בחירום · 21 מסמכי מקור · הכול רץ בדפדפן, בלי שרת</div>
+  </div>
+  <nav class="top"><a href="index.html" target="_blank" rel="noopener">סייר הגרף ↗</a></nav>
+</header>
+
+<div class="wrap">
+  <div class="askbox">
+    <textarea id="q" placeholder="כתוב שאלה, למשל: מה ההבדל בין אחריות רח&quot;ל לאחריות משרד הפנים בקליטת המפונים?"></textarea>
+    <div class="row">
+      <button id="go" class="btn">חפש</button>
+      <label>אופן החיפוש
+        <select id="mode">
+          <option value="auto">אוטומטי (מומלץ)</option>
+          <option value="semantic">סמנטי: קטעי מקור בלבד</option>
+          <option value="graph">היברידי: GraphRAG מלא</option>
+        </select>
+      </label>
+      <button id="copy" class="btn sec" disabled title="מעתיק את ההקשר שנמצא, עם כללי מענה, כדי להדביק במודל שפה">העתק הנחיה למודל שפה</button>
+    </div>
+    <div class="chips" id="examples"></div>
+    <div id="status">טוען נתונים…</div>
+    <div class="bar" id="bar"><i></i></div>
+  </div>
+
+  <div id="out"></div>
+
+  <details class="sec" id="about">
+    <summary>איך זה עובד</summary>
+    <div class="how">
+      <p><b>סמנטי:</b> השאלה מומרת לווקטור במודל multilingual-e5-small שרץ בדפדפן, ומושווית לכל 2,097 קטעי המקור. במקביל רץ חיפוש מילים (BM25, עם הסרת תחיליות). שתי הרשימות מאוחדות בשיטת RRF.</p>
+      <p><b>היברידי (GraphRAG):</b> בנוסף מזוהות בשאלה ישויות מהגרף (ארגונים, החלטות, מקומות…), ונבחר מסלול: מקומי, רחב או השוואתי. מגרף הידע נשלפים ממצאים, המלצות, קשרים מפורשים בין ישויות, נתונים כמותיים וסיכומי נושא. הממצאים "מצביעים" על קטעי מקור ממסמכים שהחיפוש הטקסטואלי לא הגיע אליהם.</p>
+      <p><b>אוטומטי:</b> לשאלה ממוקדת מוצגים קודם קטעי המקור; לשאלה רחבה או השוואתית — כל שכבות הגרף. זו ההמלצה מהערכת האיכות שנעשתה על 27 שאלות.</p>
+      <p><b>תשובה כתובה:</b> הדף לא כותב תשובה בעצמו. הכפתור "העתק הנחיה למודל שפה" מעתיק את ההקשר שנמצא, עם כללי מענה וציון מקורות, כדי להדביק ב־Claude או במודל אחר.</p>
+      <p>בכניסה הראשונה נטען מודל של כ־118MB; אחר כך הוא שמור בדפדפן.</p>
+    </div>
+  </details>
+</div>
+
+<div id="modal" class="modal"><div class="modal-box"><button id="m-close">✕</button><div id="m-body"></div></div></div>
+<footer>המידע מחולץ אוטומטית ממסמכי מקור ציבוריים (מבקר המדינה, INSS, הכנסת ועוד) ועשוי להכיל שגיאות; לכל פריט מצורף קישור לקטע המקור.</footer>
+<script type="module" src="ask.js?v=4"></script>
+</body>
+</html>

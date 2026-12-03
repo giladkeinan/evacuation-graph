@@ -130,8 +130,17 @@ function passage(ch, cid) {
   const p = ch[cid]; if (!p) return "";
   return `<div class="item"><div class="src">${esc(docName(p[0]))}${p[1] ? `, עמ' ${p[1]}` : ""}</div><div class="src">${esc(p[2])}</div><div class="passage">${esc(p[3])}</div></div>`;
 }
+// data files live in data/, or next to index.html if they were uploaded flat
+let DATA_DIR = "data/";
+function getJSON(n, dir = DATA_DIR) {
+  return fetch(dir + n + ".json").then(r => {
+    if (r.ok) return r.json();
+    if (dir) { DATA_DIR = ""; return getJSON(n, ""); }
+    throw new Error(n);
+  });
+}
 function loadChunks() {
-  if (!chunksPromise) chunksPromise = fetch("data/chunks.json").then(r => r.json());
+  if (!chunksPromise) chunksPromise = getJSON("chunks");
   return chunksPromise;
 }
 function showSource(cid) {
@@ -345,7 +354,7 @@ $("#modal").onclick = ev => { if (ev.target.id === "modal") $("#modal").classLis
 $("#p-close").onclick = () => { $("#p-body").innerHTML = ""; G.sel = null; G.draw && G.draw(); };
 window.addEventListener("hashchange", route);
 
-Promise.all(["graph", "entities", "claims", "communities", "docs"].map(n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json(); })))
+Promise.all(["graph", "entities", "claims", "communities", "docs"].map(n => getJSON(n)))
   .then(([graph, entities, claims, comms, docs]) => {
     Object.assign(D, {graph, entities, claims, comms, docs, pages: null});
     $("#stats").textContent = `${Object.keys(docs).length} מסמכים · ${Object.keys(entities).length} ישויות · ${Object.keys(claims.F).length} ממצאים · ${Object.keys(claims.R).length} המלצות · ${Object.keys(claims.Q).length} נתונים · ${Object.keys(comms).length} נושאים`;

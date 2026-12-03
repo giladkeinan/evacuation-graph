@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>גרף ידע: פינוי וקליטת אוכלוסייה בחירום</title>
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>גרף ידע: פינוי וקליטת אוכלוסייה בחירום</h1>
+    <div class="sub" id="stats">טוען נתונים…</div>
+  </div>
+  <nav id="tabs">
+    <button data-tab="graph" class="on">גרף</button>
+    <button data-tab="search">חיפוש</button>
+    <button data-tab="topics">נושאים</button>
+    <button data-tab="queries">שאילתות</button>
+    <button data-tab="docs">מסמכים</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-graph" class="view on">
+    <div class="toolbar">
+      <input id="g-find" type="search" placeholder="חפש ישות בגרף…" list="g-names" autocomplete="off">
+      <datalist id="g-names"></datalist>
+      <label>סוג <select id="g-type"><option value="">הכול</option></select></label>
+      <label>קשרים חזקים בלבד <input id="g-weight" type="range" min="1" max="20" value="3"></label>
+      <span id="g-weight-v">3</span>
+      <label><input id="g-labels" type="checkbox" checked> שמות</label>
+      <button id="g-reset">איפוס תצוגה</button>
+    </div>
+    <div class="graph-wrap">
+      <canvas id="canvas"></canvas>
+      <div id="tip" class="tip"></div>
+      <div id="legend" class="legend"></div>
+      <div class="hint">גרירה להזזה · גלגלת לזום · לחיצה על ישות לפרטים</div>
+    </div>
+  </section>
+
+  <section id="view-search" class="view">
+    <div class="toolbar">
+      <input id="s-q" type="search" placeholder="מה לחפש? למשל: פס&quot;ח, מלונות, רשויות קולטות, החלטה 988" autocomplete="off">
+      <label>ממצאים מסוג <select id="s-kind"><option value="">הכול</option></select></label>
+    </div>
+    <div id="s-res" class="results"><p class="muted">חיפוש בישויות, בממצאים, בהמלצות, בנתונים הכמותיים ובסיכומי הנושאים.</p></div>
+  </section>
+
+  <section id="view-topics" class="view"><div id="t-list" class="results"></div></section>
+  <section id="view-queries" class="view">
+    <div class="toolbar"><select id="q-pick"></select></div>
+    <div id="q-res" class="results"></div>
+  </section>
+  <section id="view-docs" class="view"><div id="d-list" class="results"></div></section>
+
+  <aside id="panel"><button id="p-close" title="סגור">✕</button><div id="p-body"><p class="muted">בחר ישות, נושא, ממצא או מסמך כדי לראות כאן את הפרטים והמקורות.</p></div></aside>
+</main>
+
+<div id="modal" class="modal"><div class="modal-box"><button id="m-close">✕</button><div id="m-body"></div></div></div>
+<footer>המידע מחולץ אוטומטית ממסמכי מקור ציבוריים (מבקר המדינה, INSS, הכנסת ועוד) ועשוי להכיל שגיאות; לכל טענה מצורף קישור לקטע המקור.</footer>
+<script src="app.js?v=3"></script>
+</body>
+</html>
